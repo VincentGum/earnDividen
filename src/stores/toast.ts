@@ -4,7 +4,7 @@ import { ref } from 'vue'
 export const useToastStore = defineStore('toast', () => {
   const visible = ref(false)
   const message = ref('')
-  let timer: any = null
+  let timer: ReturnType<typeof setTimeout> | null = null
 
   function show(msg: string, duration = 2000) {
     message.value = msg

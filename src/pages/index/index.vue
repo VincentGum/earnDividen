@@ -8,10 +8,11 @@ import { formatMoney } from '@/utils/format-util'
 import { useUserStore } from '@/stores/user'
 import { useTabsStore } from '@/stores/tabs'
 import TabBar from '@/components/TabBar.vue'
+import type { Holding, Quote } from '@/models/holding'
 
 const userStore = useUserStore()
-const holdings = ref<any[]>([])
-const marketData = ref<any>({})
+const holdings = ref<Holding[]>([])
+const marketData = ref<Record<string, Quote>>({})
 
 const totalMarketValue = computed(() => {
   return holdings.value.reduce((sum, h) => {
@@ -29,17 +30,11 @@ const totalPnL = computed(() => {
 })
 
 const totalDividend = computed(() => {
-  return holdings.value.reduce((sum, h) => {
-    if (h.totalDividend) return sum + h.totalDividend
-    return sum
-  }, 0)
+  return 0
 })
 
 const todayDividend = computed(() => {
-  return holdings.value.reduce((sum, h) => {
-    if (h.todayDividend) return sum + h.todayDividend
-    return sum
-  }, 0)
+  return 0
 })
 
 async function loadData() {
@@ -73,7 +68,6 @@ onShow(() => {
 
 <template>
   <scroll-view class="index-page" scroll-y>
-    <view v-if="true" class="debug-marker">✅ Index Page Loaded</view>
     <view class="hero-section">
       <view class="header-area">
         <text class="greeting">👋 你好</text>
@@ -147,20 +141,6 @@ onShow(() => {
 .index-page {
   min-height: 100vh;
   background: #FEFCE8;
-}
-
-.debug-marker {
-  position: fixed;
-  top: calc(20px + env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(16, 185, 129, 0.95);
-  color: #fff;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  z-index: 1000;
-  font-weight: 600;
 }
 
 .hero-section {

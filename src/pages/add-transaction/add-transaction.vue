@@ -14,6 +14,8 @@ const txId = ref(0)
 const holding = ref<Holding | null>(null)
 const editingTx = ref<Transaction | null>(null)
 
+type TransactionInput = Omit<Transaction, 'id' | 'createdAt'>
+
 const txTypes = [
   { key: 'buy', label: '买入', icon: '🛒' },
   { key: 'sell', label: '卖出', icon: '📤' },
@@ -60,7 +62,7 @@ async function save() {
   }
 
   try {
-    const data: any = {
+    const data: TransactionInput = {
       userId: 1,
       holdingId: holdingId.value,
       type: currentType.value,

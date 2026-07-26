@@ -7,13 +7,21 @@ import { formatMoney } from '@/utils/format-util';
 import { useTabsStore } from '@/stores/tabs';
 import TabBar from '@/components/TabBar.vue';
 const currentDate = ref(new Date());
-const dividendList = ref<any[]>([]);
 const monthDividend = ref(0);
 const dayMap = ref<Map<string, number>>(new Map());
 const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+interface DayCell {
+  empty: boolean
+  date?: number
+  fullDate?: string
+  amount?: number
+  isToday?: boolean
+  hasDividend?: boolean
+}
+
 const currentMonthDays = computed(() => {
  const { start, end } = getMonthRange(currentDate.value);
- const days: any[] = [];
+ const days: DayCell[] = [];
  const firstDay = start.getDay();
  for (let i = 0; i < firstDay; i++) {
  days.push({ empty: true });
@@ -23,6 +31,7 @@ const currentMonthDays = computed(() => {
  const dateStr = current.toISOString().split('T')[0];
  const amount = dayMap.value.get(dateStr) || 0;
  days.push({
+ empty: false,
  date: current.getDate(),
  fullDate: dateStr,
  amount,
@@ -49,9 +58,10 @@ async function loadDividends() {
  monthDividend.value = 0;
  transactions.forEach(tx => {
  const key = tx.date;
+ const txTotal = tx.total ?? (tx.perShare ?? 0) * (tx.quantity ?? 0);
  const current = dayMap.value.get(key) || 0;
- dayMap.value.set(key, current + (tx.total || tx.perShare * tx.quantity));
- monthDividend.value += tx.total || tx.perShare * tx.quantity;
+ dayMap.value.set(key, current + txTotal);
+ monthDividend.value += txTotal;
  });
 }
 onShow(() => {

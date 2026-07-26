@@ -1,39 +1,40 @@
 import { CONFIG } from './config'
 import * as mock from './mock/mock-holding'
+import { api } from '@/utils/api'
 import type { Holding } from '@/models/holding'
 
 export async function getHoldings(): Promise<Holding[]> {
   if (CONFIG.USE_MOCK) return mock.getHoldings()
-  throw new Error('Real API not implemented')
+  return api.get<Holding[]>(`/holdings?userId=${CONFIG.USER_ID}`)
 }
 
 export async function getAllHoldings(): Promise<Holding[]> {
   if (CONFIG.USE_MOCK) return mock.getHoldings()
-  // TODO: 真实 API
-  throw new Error('Real API not implemented')
+  return api.get<Holding[]>(`/holdings?userId=${CONFIG.USER_ID}`)
 }
 
 export async function getHoldingById(id: number): Promise<Holding | undefined> {
   if (CONFIG.USE_MOCK) return mock.getHoldingById(id)
-  throw new Error('Real API not implemented')
+  return api.get<Holding>(`/holdings/${id}`)
 }
 
 export async function addHolding(data: Omit<Holding, 'id' | 'createdAt'>): Promise<Holding> {
   if (CONFIG.USE_MOCK) return mock.addHolding(data)
-  throw new Error('Real API not implemented')
+  const payload = { ...data, userId: CONFIG.USER_ID }
+  return api.post<Holding>('/holdings', payload)
 }
 
 export async function updateHolding(id: number, data: Partial<Holding>): Promise<Holding> {
   if (CONFIG.USE_MOCK) return mock.updateHolding(id, data)
-  throw new Error('Real API not implemented')
+  return api.put<Holding>(`/holdings/${id}`, data)
 }
 
 export async function deleteHolding(id: number): Promise<void> {
   if (CONFIG.USE_MOCK) return mock.deleteHolding(id)
-  throw new Error('Real API not implemented')
+  await api.delete(`/holdings/${id}`)
 }
 
 export async function searchStocks(keyword: string) {
   if (CONFIG.USE_MOCK) return mock.searchStocks(keyword)
-  throw new Error('Real API not implemented')
+  return []
 }

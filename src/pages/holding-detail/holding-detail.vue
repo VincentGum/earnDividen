@@ -7,12 +7,12 @@ import * as marketService from '@/services/market-service'
 import { formatMoney } from '@/utils/format-util'
 import { getTodayStr } from '@/utils/date-util'
 import { useToastStore } from '@/stores/toast'
-import type { Holding, Transaction } from '@/models/holding'
+import type { Holding, Transaction, Quote } from '@/models/holding'
 
 const toastStore = useToastStore()
 const holdingId = ref(0)
 const holding = ref<Holding | null>(null)
-const marketData = ref<any>({})
+const marketData = ref<Record<string, Quote>>({})
 const transactions = ref<Transaction[]>([])
 const showActionSheet = ref(false)
 const selectedTxId = ref(0)
@@ -39,7 +39,7 @@ const totalPnL = computed(() => {
 const totalDividend = computed(() => {
   return transactions.value
     .filter(t => t.type === 'dividend')
-    .reduce((sum, t) => sum + (t.total || t.perShare * t.quantity), 0)
+    .reduce((sum, t) => sum + (t.total ?? (t.perShare ?? 0) * (t.quantity ?? 0)), 0)
 })
 
 async function loadData() {
